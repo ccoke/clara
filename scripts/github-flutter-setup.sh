@@ -19,7 +19,7 @@ fi
 export ANDROID_HOME="$android_sdk"
 export ANDROID_SDK_ROOT="$android_sdk"
 export PATH="$(dirname "$sdkmanager"):$PATH"
-printf '%s\n' "$ANDROID_HOME" >> "$GITHUB_ENV"
-printf '%s\n' "$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+printf 'ANDROID_HOME=%s\n' "$ANDROID_HOME" >> "$GITHUB_ENV"
+printf 'ANDROID_SDK_ROOT=%s\n' "$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
 printf '%s\n' "$(dirname "$sdkmanager")" >> "$GITHUB_PATH"
 "$sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
