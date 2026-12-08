@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fbf6ef">
+  <link rel="icon" type="image/png" sizes="32x32" href="/brand/clara-mark.png">
+  <title>清来 Clara · 时间胶囊</title>
+  <script src="/clara-theme.js?v=4"></script>
+  <link rel="stylesheet" href="/clara-ui.css?v=2">
+  <link rel="stylesheet" href="/clara-profile.css?v=3">
+  <link rel="stylesheet" href="/clara-app.css?v=8">
+  <link rel="stylesheet" href="/clara-capsule-parity.css?v=6">
+  <link rel="stylesheet" href="/timeline-management.css?v=2">
+  <link rel="stylesheet" href="/capsule-sources.css?v=2">
+  <link rel="stylesheet" href="/sharing.css?v=6">
+  <link rel="stylesheet" href="/vendor/clara-web-captcha.css?v=2">
+  <script src="/vendor/vue.global.prod.js" defer></script>
+  <script src="/vendor/clara-captcha.js?v=2" defer></script>
+  <script src="/vendor/hls.min.js" defer></script>
+  <script src="/clara-auth.js?v=3" defer></script>
+  <script src="/clara-offline.js?v=2" defer></script>
+  <script src="/clara-app.js?v=9" defer></script>
+  <script src="/clara-profile.js?v=6" defer></script>
+  <script src="/clara-capsules.js?v=17" defer></script>
+  <script src="/clara-shares.js?v=11" defer></script>
+  <script src="/timeline-management.js?v=2" defer></script>
+  <script src="/capsule-sources.js?v=4" defer></script>
+</head>
+<body>
+  <header class="clara-topbar">
+    <a href="/" class="clara-brand"><img src="/brand/clara-mark.png" alt="">清来 Clara</a>
+    <div id="top-actions" class="top-actions"></div>
+  </header>
+  <div id="offline-status" class="offline-status" role="status" hidden></div>
+  <main id="auth-page"></main>
+  <div id="workspace" class="workspace" hidden>
+    <nav id="app-nav" class="app-nav" aria-label="主导航"></nav>
+    <main id="app-page" class="app-page"></main>
+  </div>
+  <div id="app-status" aria-live="polite"></div>
+</body>
+</html>

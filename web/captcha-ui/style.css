@@ -1,0 +1,11 @@
+#captchaBox .captcha-slider {
+  --cp-bg: var(--surface);
+  --cp-shadow: 0 2px 10px rgb(44 36 31 / 10%);
+  --cp-refresh-bg: var(--surface);
+  --cp-refresh-icon: var(--muted);
+  --cp-track-bg: var(--surface-muted);
+  --cp-track-border: var(--border);
+  --cp-thumb-bg: var(--surface);
+  --cp-thumb-border: var(--border);
+  --cp-hint-color: var(--muted);
+}

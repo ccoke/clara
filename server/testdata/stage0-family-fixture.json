@@ -1,0 +1,20 @@
+{
+  "description": "Deterministic acceptance fixture for the Clara four-surface remediation plan. Synthetic data only.",
+  "accounts": [
+    { "id": "owner-1", "role": "owner", "login": "fixture-owner" },
+    { "id": "editor-1", "role": "editor", "login": "fixture-editor" },
+    { "id": "viewer-1", "role": "viewer", "login": "fixture-viewer" },
+    { "id": "visitor-1", "role": "visitor", "login": null }
+  ],
+  "timeline": { "id": "timeline-family", "name": "家庭时间线", "startDate": "2020-01-01" },
+  "capsules": [
+    { "id": "capsule-shared-photo", "authorId": "owner-1", "visibility": "timeline", "deleted": false, "media": ["photo-ready"] },
+    { "id": "capsule-shared-video", "authorId": "editor-1", "visibility": "timeline", "deleted": false, "media": ["video-ready"] },
+    { "id": "capsule-private-owner", "authorId": "owner-1", "visibility": "private", "deleted": false, "media": [] },
+    { "id": "capsule-private-editor", "authorId": "editor-1", "visibility": "private", "deleted": false, "media": [] },
+    { "id": "capsule-hidden", "authorId": "owner-1", "visibility": "timeline", "hidden": true, "deleted": false, "media": [] },
+    { "id": "capsule-trash", "authorId": "editor-1", "visibility": "timeline", "deleted": true, "media": [] }
+  ],
+  "mediaStates": ["uploading", "failed", "processing", "ready"],
+  "shareStates": ["active", "expired", "revoked"]
+}

@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light;
+  --canvas: #fbf6ef; --surface: #fffcf7; --surface-muted: #f2e7dc;
+  --text: #2c241f; --muted: #66564d; --border: #e5d6cb;
+  --action: #9b432f; --on-action: #fffcf7; --focus: #9b432f;
+  --danger: #963736; --danger-bg: #f8e1dd; --success: #3a6349;
+  font: 16px/1.5 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #1b1714; --surface: #251f1b; --surface-muted: #332923;
+  --text: #f7ede4; --muted: #cbb9ac; --border: #493a31;
+  --action: #f2a48e; --on-action: #3d2119; --focus: #f2a48e;
+  --danger: #f0a39e; --danger-bg: #51312e; --success: #b6d7bd;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--canvas); color: var(--text) }
+[hidden] { display: none !important }
+h1, h2, h3, p { margin: 0 0 .65em }
+h1 { font-size: 1.45rem }
+h2 { font-size: 1.15rem }
+h3 { font-size: 1rem }
+img, video { max-inline-size: 100% }
+a { color: var(--action) }
+button, input, textarea, select { font: inherit }
+button { cursor: pointer }
+button:disabled { cursor: default; opacity: .48 }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
+.clara-icon { display: inline-block; vertical-align: middle; flex: none; max-width: 100% }
+.clara-topbar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  min-height: 60px; padding: 6px max(12px, calc((100% - 1170px) / 2));
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.clara-brand { display: inline-flex; align-items: center; gap: 7px; color: var(--text); text-decoration: none; white-space: nowrap; font-weight: 650; font-size: clamp(.94rem, 4.4vw, 1.2rem) }
+.clara-brand img { width: 30px; height: 30px }
+.icon-button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px;
+  color: var(--on-action); background: var(--action); text-decoration: none;
+}
+.icon-button { min-width: 42px; padding: 7px; color: var(--text); background: transparent }
+.button.secondary { background: var(--surface-muted); color: var(--text) }
+.button.danger { background: var(--danger-bg); color: var(--danger) }
+.icon-button:hover { background: var(--surface-muted) }
+.button:not(:disabled):hover { filter: brightness(.95) }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 16px; min-width: 0; overflow-wrap: anywhere }
+.field { display: grid; gap: 6px; min-width: 0; margin: 0 0 14px }
+.field :is(input:not([type=checkbox]):not([type=radio]),textarea,select), .clara-input {
+  width: 100%; min-width: 0; max-width: 100%; min-height: 44px;
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--canvas); color: var(--text);
+}
+.field textarea { resize: vertical }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
+.muted { color: var(--muted) }
+.danger-text { color: var(--danger) }
+.notice, .empty { padding: 14px; border-radius: 14px; background: var(--surface-muted); color: var(--muted); overflow-wrap: anywhere }
+.empty { text-align: center; padding: 26px 14px }
+.empty p:last-child { margin-bottom: 0 }
+.clara-sheet, .share-dialog {
+  width: min(550px, calc(100% - 28px)); max-height: 90dvh; margin: auto; padding: 20px;
+  border: 1px solid var(--border); border-radius: 24px; background: var(--surface);
+  color: var(--text); overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain;
+}
+.clara-sheet::backdrop, .share-dialog::backdrop, .share-backdrop { background: rgb(0 0 0 / 57%) }
+.share-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center }
+.clara-toast { position: fixed; z-index: 50; bottom: calc(80px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 11px 16px; border-radius: 12px; background: var(--text); color: var(--canvas); box-shadow: 0 4px 18px #0003; overflow-wrap: anywhere }
+@media (max-width: 767px) {
+  .clara-sheet { position: fixed; inset: auto 0 0; margin: 0; max-width: 100%; width: 100%; border-radius: 24px 24px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom)) }
+}

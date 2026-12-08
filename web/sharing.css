@@ -1,0 +1,169 @@
+.share-page-heading { display: flex; align-items: center; gap: 8px; margin-block-end: 12px }
+.share-page-heading h1 { flex: 1; margin: 0; font-size: 1.25rem }
+.share-filters {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden;
+  border: 1px solid var(--muted); border-radius: 24px; margin-bottom: 12px;
+}
+.share-filters button { min-height: 44px; padding: 4px; background: transparent; border: 0; color: var(--text) }
+.share-filters button + button { border-inline-start: 1px solid var(--muted) }
+.share-filters button:focus-visible { outline-offset: -4px }
+.share-filters [aria-pressed="true"] { background: var(--surface-muted); font-weight: 650 }
+.share-card-list { display: grid; gap: 6px }
+.share-card-list p, .share-detail-intro p, .share-content-heading h3, .share-content-heading p { margin: 0 }
+.share-card-list p + p { margin-top: 4px }
+.share-card-list .list-row, .share-capsule-row {
+  background: var(--surface); padding: 9px 10px; border: 1px solid var(--border);
+}
+.share-actions-menu { position: relative; z-index: 2 }
+.share-actions-menu summary { display: grid; place-items: center; list-style: none; cursor: pointer }
+.share-actions-menu summary::-webkit-details-marker { display: none }
+.share-actions-menu .list-card { position: absolute; inset-inline-end: 0; top: 100%; width: max-content; min-width: 160px; padding: 0; box-shadow: 0 4px 16px rgb(0 0 0 / 16%) }
+.share-detail-intro { display: grid; justify-items: start; gap: 6px; padding: 0 4px 10px }
+.share-detail-intro h2 { margin: 0; font-size: 1.4rem }
+.share-content-heading { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; padding: 8px 4px; border-top: 1px solid var(--border) }
+.share-month { font-size: .9rem; color: var(--muted); margin: 14px 4px 4px }
+.share-capsule-row { margin-bottom: 6px }
+.share-capsule-row > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.share-collection-heading h1 { font-size: 1.375rem; font-weight: 600 }
+.share-collection-heading .share-actions-menu summary svg { transform: rotate(90deg) }
+.share-collection-detail { gap: 12px }
+.share-collection-detail .share-detail-intro { padding-bottom: 4px; gap: 4px }
+.share-collection-detail .share-detail-intro h2 { font-size: 1.5rem; font-weight: 650 }
+.share-collection-detail .share-detail-intro > .muted { font-size: .875rem }
+.share-collection-links { margin-top: 5px; font-size: .875rem; font-weight: 650 }
+.share-collection-links .button.secondary {
+  min-height: 40px; padding: 6px 16px; border-radius: 999px;
+  background: color-mix(in srgb, var(--action) 20%, var(--surface)); color: var(--text);
+}
+:root[data-theme="light"] .share-collection-links .button.secondary { background: #fbd8d0 }
+.share-collection-links .text-button { min-height: 40px; padding-inline: 12px }
+.share-collection-links .clara-icon, .share-content-heading .clara-icon { width: 18px; height: 18px }
+.share-collection-detail .share-content-heading p { font-size: .875rem }
+.share-collection-detail .share-content-heading .text-button { font-size: .875rem; font-weight: 650 }
+.share-collection-search { display: block; margin-block: 3px 0 }
+.share-collection-search .clara-input {
+  min-height: 48px; border: 1px solid var(--muted); border-radius: 4px;
+  background: var(--surface); font-size: 1rem;
+}
+.share-collection-search .clara-input::placeholder { color: var(--muted); opacity: 1 }
+.share-collection-search .clara-icon { inset: 15px auto auto 15px; width: 18px; height: 18px; color: var(--muted) }
+.share-collection-detail .share-month { margin-top: 14px; margin-bottom: 5px; font-weight: 650 }
+.share-collection-detail .share-capsule-row + .share-month { margin-top: 20px }
+.share-collection-detail .share-capsule-row {
+  gap: 16px; min-height: 78px; padding: 10px 9px; border-radius: 18px;
+}
+.share-collection-detail .share-capsule-row small { font-size: .875rem; text-overflow: ellipsis; overflow: hidden }
+.share-collection-detail .share-capsule-row > .clara-icon { width: 18px; height: 18px; color: var(--muted) }
+.share-cover, .list-row > .share-cover {
+  flex: none; position: relative; display: grid; place-items: center; overflow: hidden;
+  width: 52px; height: 52px; border-radius: 8px; background: var(--surface-muted); color: var(--muted);
+}
+.share-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.share-content-editor .share-picker { max-height: none; overflow: visible; padding: 0; border: 0; margin: 0; background: transparent }
+.share-content-editor .share-group { min-inline-size: 0 }
+.share-content-editor .share-pick-row { margin-top: 6px; padding: 4px 8px; border: 1px solid var(--border) }
+.share-content-editor .share-cover { width: 40px; height: 40px }
+.share-editor-footer { position: sticky; bottom: 0; background: var(--canvas); display: grid; gap: 6px; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); z-index: 1 }
+.share-editor-footer p { margin: 0 }
+.share-editor-footer p:empty { display: none }
+.share-stat-row { display: flex; gap: 8px; align-items: center; justify-content: space-between }
+.share-stat-row > span:first-of-type { flex: 1 }
+.share-stat-row small { display: block; color: var(--muted) }
+.share-stats-days { list-style: none; margin: 0; padding: 0 10px }
+.share-stats-days li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0 }
+.share-containing { margin-bottom: 14px }
+.share-containing > p { padding: 12px 14px 0 }
+.share-picker {
+  max-height: min(46dvh, 420px); overflow-y: auto; overscroll-behavior: contain;
+  margin-bottom: 16px; padding: 12px; background: var(--canvas);
+  border: 1px solid var(--border); border-radius: 12px;
+}
+.share-group { min-width: 0; margin: 0; padding: 0; border: 0 }
+.share-group + .share-group { margin-top: 16px }
+.share-group legend { padding: 0; font-weight: 650 }
+.share-checkbox {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 0;
+}
+.share-checkbox input { flex: none; width: 20px; height: 20px; accent-color: var(--action) }
+.share-checkbox small { color: var(--muted) }
+.share-checkbox small { display: block }
+
+.share-flow-sheet { width: min(620px, calc(100% - 28px)) }
+.share-flow-sheet h3 { font-size: 1rem; margin: 16px 0 8px }
+.share-pick-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; border-bottom: 1px solid var(--border);
+}
+.share-pick-row:last-child { border-bottom: 0 }
+.share-pick-row label { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.share-single-capsule { padding: 10px 12px; border-radius: 12px; background: var(--surface-muted) }
+.share-media-count { flex: none; min-width: 70px; padding-inline: 10px; font-size: .86rem }
+.share-media-header h2, .share-media-header p { margin: 0 0 6px }
+.share-media-header p { overflow-wrap: anywhere }
+.share-media-toolbar { justify-content: flex-end }
+.share-media-picker {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 2px;
+}
+.share-media-tile {
+  position: relative; aspect-ratio: 1; border-radius: 12px; background: var(--surface-muted);
+  outline: 2px solid transparent; outline-offset: 1px;
+}
+.share-media-tile:has(input:checked) { outline-color: var(--action) }
+.share-media-tile button {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0;
+  display: grid; place-items: center; color: var(--muted); border: 0; border-radius: inherit;
+  overflow: hidden; background: transparent;
+}
+.share-media-tile button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.share-media-tile input {
+  position: absolute; top: 3px; right: 3px; width: 44px; height: 44px;
+  display: grid; place-items: center; margin: 0; border: 0; border-radius: 50%; appearance: none;
+  color: white; background: rgb(0 0 0 / 55%); cursor: pointer;
+}
+.share-media-tile input::before {
+  content: ''; width: 18px; height: 18px; border: 2px solid currentColor; border-radius: 50%;
+}
+.share-media-tile input:checked { background: var(--action); color: var(--on-action) }
+.share-media-tile input:checked::before {
+  width: 7px; height: 13px; border: 0 solid currentColor; border-width: 0 2px 2px 0;
+  border-radius: 0; transform: translateY(-2px) rotate(45deg);
+}
+.share-video-tile .clara-icon {
+  position: relative; z-index: 1; width: 38px; height: 38px; padding: 7px; border-radius: 50%;
+  color: white; background: rgb(0 0 0 / 52%);
+}
+.share-media-footer {
+  position: sticky; bottom: 0; z-index: 2; margin-top: 12px; padding: 10px 0 2px;
+  background: var(--surface); justify-content: flex-end;
+}
+.share-media-footer [role="status"] { margin-right: auto; font-size: .88rem }
+.share-memberships { margin-top: 8px }
+.share-memberships .clara-icon { width: 18px; height: 18px }
+.share-media-indicator {
+  position: absolute; z-index: 1; bottom: 5px; left: 5px; padding: 4px;
+  display: grid; place-items: center; pointer-events: none;
+  background: rgb(0 0 0 / 54%); color: white; border-radius: 6px;
+}
+.share-media-indicator .clara-icon { width: 16px; height: 16px }
+@media (max-width: 767px) {
+  body:has(.share-collection-heading) > .clara-topbar { display: none }
+  .workspace:has(.share-collection-heading) { padding: 0 16px max(14px, env(safe-area-inset-bottom)) }
+  .share-collection-heading {
+    position: sticky; top: 0; z-index: 4; min-height: 56px;
+    margin: 0 -16px 8px; padding: 0 4px; gap: 24px; background: var(--canvas);
+  }
+  .workspace:has(.share-page-heading) { padding-bottom: max(14px, env(safe-area-inset-bottom)) }
+  .workspace:has(.share-page-heading) .app-nav { display: none }
+  .share-flow-sheet { width: 100% }
+  .share-material-sheet { min-height: min(64dvh, 500px) }
+}
+
+@media (max-width: 767px) {
+  .clara-sheet.share-material-sheet {
+    inset: 0;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+}

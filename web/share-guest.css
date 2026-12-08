@@ -1,0 +1,94 @@
+.share-page {
+  --share-line: color-mix(in srgb, var(--action) 21%, var(--border));
+  --share-hero: color-mix(in srgb, var(--action) 7%, var(--surface));
+  --share-heart: var(--danger);
+}
+.share-topbar { padding-inline: max(16px, calc((100% - 1104px) / 2)); min-height: 56px }
+.share-preview { color: var(--muted); font-size: .82rem; white-space: nowrap }
+.share-guest { width: min(1104px, calc(100% - 32px)); margin: clamp(18px, 4vw, 48px) auto 44px }
+.share-guest-status { max-width: 540px; margin: 36px auto; padding: 36px 20px; text-align: center }
+.share-guest-status p { margin-bottom: 0 }
+.share-hero {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .66fr);
+  border: 1px solid var(--share-line); border-radius: 24px; overflow: hidden;
+  background: var(--share-hero);
+}
+.share-hero:not(:has(.share-cover)) { grid-template-columns: minmax(0, 1fr) }
+.share-hero-text { align-content: center; padding: clamp(24px, 5vw, 54px); min-width: 0 }
+.share-hero h1 { font-size: clamp(1.85rem, 4.8vw, 3.5rem); line-height: 1.14; letter-spacing: -.035em; overflow-wrap: anywhere; margin: 0 0 16px }
+.share-facts, .share-capsule-meta {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 7px;
+  color: var(--muted); font-size: .875rem;
+}
+.share-facts > span, .share-capsule-meta > span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow-wrap: anywhere }
+.share-facts svg, .share-capsule-meta svg { width: 16px; height: 16px }
+.share-cover { display: block; position: relative; min-height: 222px; border: 0; padding: 0; background: var(--surface-muted); overflow: hidden }
+.share-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.share-layout { width: min(100%, 760px); margin: 30px auto 0 }
+.share-page-loader { display: grid; justify-items: center; gap: 8px; margin-top: 20px }
+.share-page-loader p:empty { display: none }
+.share-feed { display: grid; gap: 25px; min-width: 0 }
+.share-entry { position: relative; min-width: 0; scroll-margin-top: 76px }
+.share-entry > time { display: block; margin: 0 0 7px 3px; color: var(--action); font-weight: 650; font-size: .92rem; font-variant-numeric: tabular-nums }
+.share-card { padding: clamp(14px, 2.8vw, 25px); border-radius: 20px }
+.share-card h2 { margin: 8px 0 0; font-size: clamp(1.28rem, 3vw, 1.7rem); line-height: 1.29 }
+.share-card h2:first-child { margin-top: 0 }
+.share-capsule-meta { margin-top: 8px }
+.share-milestone { color: var(--action) }
+.share-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: 12px 0 0; line-height: 1.75 }
+.share-media-grid { --columns: 3; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 7px; margin-top: 16px }
+.share-media-grid[data-count="1"] { --columns: 1 }
+.share-media-grid[data-count="2"] { --columns: 2 }
+.share-tile {
+  position: relative; isolation: isolate; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--border); border-radius: 11px; overflow: hidden; aspect-ratio: 1;
+  color: var(--muted); background: var(--surface-muted); min-width: 0;
+}
+.share-media-grid[data-count="1"] .share-tile { aspect-ratio: 16 / 10; max-height: 350px; }
+.share-tile img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; transition: transform 180ms ease }
+.share-tile:is(:hover, :focus-visible) img { transform: scale(1.04) }
+.share-tile .share-play, .share-tile .share-more { display: grid; place-items: center; position: absolute; z-index: 1; color: #fff }
+.share-tile .share-play { border-radius: 50%; width: 44px; height: 44px; background: #18110ead }
+.share-tile .share-more { inset: 0; background: #18110e85; font-size: 1.32rem; font-weight: 700 }
+.share-actions { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.share-like { min-height: 44px; padding: 0 13px; border-radius: 999px }
+.share-like[aria-pressed=true] { color: var(--share-heart); background: var(--danger-bg) }
+.share-like[aria-pressed=true] svg { fill: currentColor }
+.share-note, .share-error { color: var(--muted); font-size: .82rem; margin: 0 }
+.share-error { color: var(--danger) }
+.share-expiry { margin-top: 9px }
+.share-preview-note { margin-top: 12px; }
+.share-footer { margin-top: 30px; display: grid; justify-content: center; text-align: center; gap: 5px }
+.share-viewer {
+  width: min(960px, calc(100% - 20px)); max-width: none; max-height: calc(100dvh - 20px);
+  margin: auto; padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: 18px;
+  background: var(--surface); color: var(--text);
+}
+.share-viewer::backdrop { background: #170f0de0 }
+.share-viewer-bar, .share-viewer-footer { display: flex; justify-content: space-between; align-items: center; gap: 7px; padding: 8px 12px }
+.share-viewer-bar h2 { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem }
+.share-viewer-bar .share-counter { color: var(--muted); font-size: .84rem; white-space: nowrap; margin-left: auto }
+.share-viewer-stage { height: min(60dvh, 620px); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: #171311; color: #fff; touch-action: pan-y pinch-zoom }
+.share-viewer-stage [hidden] { display: none }
+.share-viewer-stage > * { grid-area: 1 / 1 }
+.share-viewer-stage :is(img, video) { display: block; width: 100%; height: 100%; object-fit: contain }
+.share-viewer-stage video { z-index: 1 }
+.share-viewer-stage p:empty, .share-download-status:empty { display: none }
+.share-viewer-stage p { align-self: end; z-index: 2; margin: 12px; padding: 6px 12px; text-align: center; background: #171311dc; border-radius: 8px }
+.share-download-status { margin: 0 12px 8px; text-align: right; font-size: .82rem; color: var(--muted) }
+.share-viewer-footer { border-top: 1px solid var(--border) }
+.share-viewer-footer .button { white-space: nowrap }
+.share-viewer-footer .clara-icon, .share-actions .clara-icon, .share-viewer-bar .clara-icon { width: 19px; height: 19px }
+.share-viewer-controls { display: flex; align-items: center; gap: 1px }
+body:has(.share-viewer[open]) { overflow: hidden }
+@media (max-width: 699px) {
+  .share-guest { width: calc(100% - 24px) }
+  .share-hero { grid-template-columns: minmax(0, 1fr) }
+  .share-hero-text { padding: 22px 17px }
+  .share-cover { min-height: 0; aspect-ratio: 2.35 }
+  .share-layout { margin-top: 22px }
+  .share-feed { gap: 18px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .share-tile img { transition: none }
+}

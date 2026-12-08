@@ -1,0 +1,35 @@
+.profile-page { max-inline-size: 740px; }
+.profile-page > .text-button { justify-self: start; }
+.profile-identity { min-height: 78px; }
+.profile-avatar {
+  display: inline-grid; flex: none; place-items: center; position: relative; overflow: hidden;
+  inline-size: 46px; block-size: 46px; border-radius: 50%;
+  background: var(--surface-muted); color: var(--action); font-weight: 700; font-size: 1.25rem;
+}
+.list-row > .profile-avatar { flex: none; }
+.profile-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.profile-appearance { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; }
+.profile-modes { display: inline-flex; gap: 2px; border-radius: 14px; padding: 3px; background: var(--surface-muted); }
+.profile-modes button[aria-pressed="true"] { color: var(--on-action); background: var(--action); }
+.profile-photo { display: grid; justify-items: center; gap: 12px; }
+.profile-photo .profile-avatar { inline-size: 86px; block-size: 86px; font-size: 2rem; }
+.profile-photo .actions { justify-content: center; }
+.profile-file { position: relative; cursor: pointer; overflow: hidden; }
+.profile-file:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.profile-file input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.profile-form input[readonly] { color: var(--muted); background: var(--surface-muted); }
+.profile-password-control { display: flex; align-items: center; gap: 8px; }
+.profile-password-control input { min-inline-size: 0; }
+.profile-password-control button { flex: none; }
+.profile-crop { display: grid; gap: 12px; }
+.profile-crop :is(h2,p) { margin: 0; }
+.profile-crop canvas { display: block; inline-size: min(72vw, 278px); block-size: auto; justify-self: center; border-radius: 50%; background: var(--surface-muted); cursor: grab; touch-action: none; }
+.profile-crop canvas:active { cursor: grabbing; }
+.profile-crop label { display: grid; grid-template-columns: 5em minmax(0, 1fr); align-items: center; gap: 10px; }
+.profile-crop input[type="range"] { accent-color: var(--action); min-height: 32px; }
+.profile-crop .actions { justify-content: end; }
+.profile-account-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-inline-end: 8px; border-block-start: 1px solid var(--border); }
+.profile-page .account-current { flex: none; color: var(--action); }
+.profile-about { text-align: center; padding-block: 32px 24px; }
+.profile-about img { margin-block-end: 12px; }
+.profile-copyright { text-align: center; }

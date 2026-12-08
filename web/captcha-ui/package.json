@@ -1,0 +1,8 @@
+{
+  "name": "clara-web-captcha",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "vite build"},
+  "dependencies": {"@captcha-pro/vue": "^2.3.0", "vue": "^3.5.0"},
+  "devDependencies": {"vite": "^6.4.6"}
+}

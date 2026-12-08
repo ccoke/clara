@@ -1,0 +1,9 @@
+.git
+.woodpecker
+app
+dist
+server/vendor
+server/*.db
+server/clara
+**/.DS_Store
+web/captcha-ui/node_modules

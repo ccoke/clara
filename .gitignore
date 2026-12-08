@@ -1,0 +1,23 @@
+# Flutter generated files
+app/.dart_tool/
+app/build/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/android/local.properties
+app/android/.gradle/
+app/android/.kotlin/
+app/.idea/
+web/captcha-ui/node_modules/
+
+# Go build output
+server/clara
+
+# Release artifacts are delivered separately
+dist/
+
+# Local runtime and editor files
+.DS_Store
+*.log
+
+# Host-built assets used by Local backend image workflows
+.local-build/

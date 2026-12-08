@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbf6ef">
+  <link rel="icon" type="image/png" sizes="32x32" href="/brand/clara-mark.png">
+  <title>Clara · 实例设置</title>
+  <script src="/clara-theme.js"></script>
+  <link rel="stylesheet" href="/clara-ui.css">
+  <link rel="stylesheet" href="/instance-settings.css?v=4">
+  <link rel="stylesheet" href="/capsule-sources.css?v=2">
+  <script src="/login-security.js?v=2" defer></script>
+  <script src="/capsule-sources.js?v=3" defer></script>
+  <script src="/instance-settings.js?v=6" defer></script>
+</head>
+<body>
+  <header class="clara-topbar settings-topbar">
+    <div class="settings-topbar-inner">
+      <a id="settings-back" class="icon-button" href="/#my" aria-label="返回我的">←</a>
+      <span class="clara-brand"><img src="/brand/clara-mark.png" alt="" width="32" height="32">清来 Clara</span>
+    </div>
+  </header>
+  <main class="settings-main">
+    <h1 id="page-title" tabindex="-1">实例设置</h1>
+    <div id="message" class="settings-message" role="status">正在检查登录状态…</div>
+    <div id="settings-overview" hidden></div>
+    <div id="settings-panels" hidden>
+      <section class="card settings-section" data-page="connection" aria-label="连接地址" hidden>
+        <dl class="connection-details">
+          <div><dt>连接地址</dt><dd id="connection-url"></dd></div>
+          <div><dt>实例名称</dt><dd id="connection-name"></dd></div>
+          <div><dt>版本</dt><dd id="connection-version"></dd></div>
+        </dl>
+        <button class="button secondary" data-command="check-connection">检查连接</button>
+        <div id="connection-state" class="status" role="status" hidden></div>
+      </section>
+      <section class="card settings-section" data-page="login-security" aria-label="登录安全" hidden>
+        <p class="muted" id="security-instance"></p>
+        <div class="security-tabs" role="tablist" aria-label="登录安全">
+          <button class="button secondary" id="security-records-tab" type="button" role="tab" aria-controls="security-records" aria-selected="true">登录记录</button>
+          <button class="button secondary" id="security-rules-tab" type="button" role="tab" aria-controls="security-rules" aria-selected="false" tabindex="-1">IP 限制</button>
+        </div>
+        <section id="security-records" role="tabpanel" aria-labelledby="security-records-tab">
+          <form id="security-filters" class="security-grid">
+            <label class="field">开始日期<input name="start" type="date"></label>
+            <label class="field">结束日期<input name="end" type="date"></label>
+            <label class="field">账号<input name="account" maxlength="128"></label>
+            <label class="field">来源 IP<input name="ip" maxlength="45" autocapitalize="off" spellcheck="false"></label>
+            <label class="field">客户端<select name="client"><option value="">全部</option><option value="app">App</option><option value="web">Web</option><option value="unknown">未知</option></select></label>
+            <label class="field">结果<select name="result"><option value="">全部</option></select></label>
+            <div class="actions"><button class="button" type="submit">筛选</button><button class="button secondary" type="reset">重置</button></div>
+          </form>
+          <p id="security-record-status" role="status"></p>
+          <div id="security-record-list"></div>
+          <button id="security-record-more" class="button secondary" type="button" hidden>加载更多</button>
+        </section>
+        <section id="security-rules" role="tabpanel" aria-labelledby="security-rules-tab" hidden>
+          <h2>当前来源</h2>
+          <p id="security-source" class="status" role="status"></p>
+          <button id="security-source-check" class="button secondary" type="button">重新检测</button>
+          <p id="security-rule-status" role="status"></p>
+          <button id="security-policy-review" class="button secondary" type="button" hidden>查看已生效规则</button>
+          <button id="security-policy-retry" class="button secondary" type="button" hidden>重新读取规则</button>
+          <form id="security-policy" hidden>
+            <h2>允许列表</h2>
+            <p class="muted">启用后，只有列表中的 IP 或网段可以尝试登录。</p>
+            <label class="toggle"><input name="allowlistEnabled" type="checkbox">启用允许列表</label>
+            <div id="security-policy-rules"></div>
+            <div class="actions">
+              <button id="security-policy-add" class="button secondary" type="button">添加地址</button>
+              <button id="security-policy-current" class="button secondary" type="button" disabled>添加当前 IP</button>
+            </div>
+            <h2>自动临时封禁</h2>
+            <label class="toggle"><input name="autoBanEnabled" type="checkbox">超过密码失败阈值时自动封禁</label>
+            <div class="security-grid">
+              <label class="field">失败次数<input name="threshold" type="number" min="1" max="20" required></label>
+              <label class="field">统计窗口（分钟）<input name="windowMinutes" type="number" min="1" max="60" required></label>
+              <label class="field">封禁时长（分钟）<input name="banMinutes" type="number" min="1" max="1440" required></label>
+            </div>
+            <button class="button" type="submit">保存登录规则</button>
+          </form>
+          <h2>已封禁 IP</h2>
+          <p id="security-ban-status" role="status"></p>
+          <div id="security-ban-list"></div>
+          <div class="actions">
+            <button id="security-ban-add" class="button" type="button">手动封禁</button>
+            <button id="security-ban-refresh" class="button secondary" type="button">刷新封禁列表</button>
+          </div>
+          <details class="security-recovery">
+            <summary>误锁后从宿主机恢复</summary>
+            <p>在实例的 Compose 目录运行对应命令，然后从允许的网络重新登录。</p>
+            <p>关闭允许列表<br><code>docker compose exec clara /app/clara security disable-allowlist</code></p>
+            <p>停用自动封禁<br><code>docker compose exec clara /app/clara security disable-auto-ban</code></p>
+            <p>解除指定 IP 的封禁<br><code>docker compose exec clara /app/clara security unban &lt;IP&gt;</code></p>
+          </details>
+        </section>
+      </section>
+      <section class="card settings-section" data-page="webdav" aria-labelledby="webdav-title" hidden>
+        <h2 id="webdav-title">WebDAV 来源</h2>
+        <p class="muted">可以添加多个地址；密码加密保存在 Clara 数据卷中，读取配置时不会返回密码。</p><div id="webdav-list"></div>
+        <h3>添加来源</h3>
+        <div class="field"><label for="dav-name">显示名称</label><input id="dav-name" placeholder="家庭 NAS"></div>
+        <div class="field"><label for="dav-url">WebDAV 地址</label><input id="dav-url" placeholder="https://nas.example/dav"></div>
+        <div class="field"><label for="dav-root">授权根目录</label><input id="dav-root" value="/"></div>
+        <div class="row">
+          <div class="field"><label for="dav-user">账号</label><input id="dav-user"></div>
+          <div class="field"><label for="dav-pass">密码</label><input id="dav-pass" type="password"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="dav-scan">预览扫描频率</label><select id="dav-scan"><option value="1">每 1 小时</option><option value="6" selected>每 6 小时</option><option value="24">每 24 小时</option></select></div>
+          <div class="field preview-toggle">
+            <label class="toggle"><input id="dav-preview" type="checkbox">生成缩略图和 HLS 分片</label>
+          </div>
+        </div>
+        <div class="actions"><button class="button secondary" data-command="test-webdav">测试只读连接</button><button class="button" data-command="save-webdav">添加来源</button></div>
+      </section>
+      <section class="card settings-section" data-page="webdav-hls" aria-label="HLS 转码记录" hidden>
+        <h2 id="dav-record-source"></h2>
+        <div id="dav-batch-panel" class="item" hidden></div>
+        <div class="dav-record-tools">
+          <label class="field">搜索文件或路径<input type="search" id="dav-record-search"></label>
+          <button type="button" class="button secondary" data-command="refresh-dav-records">刷新</button>
+        </div>
+        <p id="dav-record-status" class="muted" role="status"></p>
+        <div id="dav-record-list"></div>
+      </section>
+      <section class="card settings-section" data-page="album" aria-labelledby="album-title" hidden>
+        <h2 id="album-title">飞牛 NAS AI 相册</h2>
+        <p class="muted">挂载飞牛的只读相册数据库后，可自动匹配相册账号与已启用的 WebDAV 来源。</p>
+        <div id="album-state" class="status" role="status">读取配置中…</div>
+        <p id="album-dav-needed" hidden><a href="#webdav">请先添加并启用 WebDAV 来源</a></p>
+        <div class="actions"><button class="button" id="album-primary" data-command="setup-album">检测并启用</button></div>
+        <details class="album-advanced">
+          <summary>高级设置</summary>
+          <div class="field"><label for="album-db">容器内 photo.db 绝对路径</label><input id="album-db" value="/fnnas/photo.db" placeholder="/fnnas/photo.db"></div>
+          <div class="row">
+            <div class="field"><label for="album-uid">飞牛 NAS UID</label><input id="album-uid" placeholder="相册数据库中的用户 UID"></div>
+            <div class="field"><label for="album-root">照片本地根目录</label><input id="album-root" placeholder="例如 /vol1/1000/photo"></div>
+          </div>
+          <div class="field"><label for="album-dav">对应的 WebDAV 来源</label><select id="album-dav"><option value="">选择已启用的 WebDAV 来源</option></select><small class="muted">WebDAV 来源根目录必须映射到上面的照片本地根目录。</small></div>
+          <label class="toggle"><input id="album-enabled" type="checkbox">启用 AI 相册来源</label>
+          <div class="actions"><button class="button secondary" data-command="test-album">检测只读数据库和照片索引</button><button class="button" data-command="save-album">保存配置</button></div>
+        </details>
+      </section>
+      <section class="card settings-section" data-page="copy" aria-labelledby="copy-title" hidden>
+        <h2 id="copy-title">AI 文案</h2>
+        <p class="muted">API Key 加密保存在实例数据卷中。客户端不直接接触提供方凭证。</p>
+        <div class="field"><label for="ai-provider">接入方式</label><select id="ai-provider"><option value="openai">OpenAI 兼容接口</option><option value="anthropic">Anthropic</option></select></div>
+        <div class="field"><label for="ai-endpoint">接口地址（HTTPS）</label><input id="ai-endpoint" value="https://api.openai.com/v1"></div>
+        <div class="row">
+          <div class="field"><label for="ai-model">模型</label><input id="ai-model" placeholder="模型名称"></div>
+          <div class="field"><label for="ai-key">API Key</label><input id="ai-key" type="password" placeholder="沿用接入方式和地址时可留空"></div>
+        </div>
+        <label class="toggle"><input id="ai-enabled" type="checkbox">启用 AI 文案生成</label>
+        <div id="ai-state" class="status">读取配置中…</div>
+        <div class="actions"><button class="button secondary" data-command="test-ai">测试 API</button><button class="button secondary" data-command="test-ai-vision">测试视觉能力</button><button class="button" data-command="save-ai">保存配置</button></div>
+        <div id="ai-test-result" class="status" role="status" hidden></div>
+      </section>
+      <section class="card settings-section" data-page="feishu" aria-labelledby="feishu-title" hidden>
+        <h2 id="feishu-title">飞书通知</h2>
+        <div class="feishu-group">
+          <h3>机器人连接</h3>
+          <div class="field">
+            <label for="feishu-url">Webhook 地址</label>
+            <input id="feishu-url" type="url" placeholder="粘贴飞书群机器人的 Webhook" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="actions"><button class="button secondary" data-command="test-feishu" disabled>发送测试消息</button></div>
+          <p id="feishu-test-result" class="status" role="status" hidden></p>
+        </div>
+        <div class="feishu-group feishu-events">
+          <label class="toggle feishu-master"><span>订阅通知</span><input id="feishu-enabled" type="checkbox" role="switch"></label>
+          <label class="toggle"><span>新胶囊发布</span><input id="feishu-capsule" type="checkbox"></label>
+          <label class="toggle"><span>新评论</span><input id="feishu-comment" type="checkbox"></label>
+          <label class="toggle"><span>新点赞</span><input id="feishu-like" type="checkbox"></label>
+        </div>
+        <div class="actions feishu-save"><button class="button" data-command="save-feishu">保存设置</button></div>
+      </section>
+      <section class="card settings-section" data-page="public-origin" aria-labelledby="public-origin-title" hidden>
+        <h2 id="public-origin-title">分享链接域名</h2>
+        <p class="muted">填写外网可以访问的 HTTPS 域名。生成分享链接时使用此地址，即使当前通过内网打开管理页也不会复制内网链接。</p>
+        <div class="field"><label for="public-origin">公网基础地址</label><input id="public-origin" placeholder="https://family.example.com"></div>
+        <div id="origin-state" class="status">读取配置中…</div>
+        <button id="origin-save" class="button" data-command="save-origin">保存分享域名</button>
+      </section>
+      <section class="card settings-section" data-page="system" aria-labelledby="system-title" hidden>
+        <h2 id="system-title">存储与 GPU</h2>
+        <div id="system-state" class="status">读取实例资源状态…</div>
+        <p class="muted">GPU 状态反映容器可见设备；部署主机有显卡但容器无设备时，请检查运行时映射。</p><button class="button secondary" data-command="system">刷新状态</button>
+      </section>
+      <section class="card settings-section" data-page="stickers" aria-labelledby="stickers-title" hidden>
+        <h2 id="stickers-title">表情包</h2>
+        <input id="sticker-files" type="file" accept="image/*" multiple hidden>
+        <div id="sticker-list">正在加载集合…</div>
+      </section>
+      <section class="card settings-section" data-page="statistics" aria-labelledby="statistics-title" hidden>
+        <h2 id="statistics-title">分享访客统计</h2>
+        <p class="muted">统计有效分享页的打开次数，通过浏览器的匿名标识统计独立访客。明细由实例保存，按分享链接的管理权限提供。</p>
+        <label class="toggle"><input id="stats-enabled" type="checkbox">启用此实例的分享访问统计</label>
+        <div class="field"><label for="stats-retention">保留天数（1–90）</label><input id="stats-retention" type="number" min="1" max="90" value="90"></div>
+        <div id="stats-state" class="status">读取统计设置…</div><button class="button" data-command="save-analytics">保存统计设置</button>
+      </section>
+    </div>
+  </main>
+  <dialog id="security-policy-review-dialog" class="clara-sheet" aria-labelledby="security-policy-review-title">
+    <form method="dialog">
+      <h2 id="security-policy-review-title">已生效的规则</h2>
+      <div id="security-policy-review-content"></div>
+      <div class="actions">
+        <button class="button secondary" value="keep" autofocus>保留我的草稿</button>
+        <button class="button" value="load">载入已生效规则</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="security-dialog" class="clara-sheet" aria-labelledby="security-dialog-title">
+    <form id="security-dialog-form">
+      <h2 id="security-dialog-title"></h2>
+      <p id="security-dialog-impact"></p>
+      <div id="security-ban-fields" hidden>
+        <label class="field">来源 IP<input name="ip" maxlength="45" autocapitalize="off" spellcheck="false"></label>
+        <label class="field">有效期<select name="durationMinutes"><option value="15">15 分钟</option><option value="60" selected>1 小时</option><option value="1440">24 小时</option></select></label>
+      </div>
+      <label class="field">管理员密码<input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="security-dialog-error" role="alert"></p>
+      <div class="actions">
+        <button id="security-dialog-cancel" class="button secondary" type="button">取消</button>
+        <button id="security-dialog-submit" class="button" type="submit">确认</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="sticker-settings-dialog" class="clara-sheet" aria-labelledby="sticker-settings-title">
+    <form method="dialog">
+      <h2 id="sticker-settings-title"></h2>
+      <p id="sticker-settings-message"></p>
+      <div id="sticker-settings-name-field" class="field"><label for="sticker-settings-name">名称</label><input id="sticker-settings-name" maxlength="60"></div>
+      <div id="sticker-settings-alt-field" class="field"><label for="sticker-settings-alt">朗读说明</label><input id="sticker-settings-alt" maxlength="120"></div>
+      <div class="actions">
+        <button id="sticker-settings-remove" class="button danger" type="button" value="remove" hidden>删除</button>
+        <button id="sticker-settings-toggle" class="button secondary" type="button" value="toggle" hidden></button>
+        <button id="sticker-settings-replace" class="button secondary" type="button" value="replace" hidden>替换图片</button>
+        <button id="sticker-settings-cancel" class="button secondary" type="button" value="cancel">取消</button>
+        <button id="sticker-settings-submit" class="button" type="submit" value="confirm">保存</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="sticker-import-dialog" class="clara-sheet" aria-labelledby="sticker-import-title">
+    <form>
+      <h2 id="sticker-import-title">制作表情</h2>
+      <p id="sticker-import-description" class="muted"></p>
+      <div id="sticker-import-files"></div>
+      <p id="sticker-import-status" role="status"></p>
+      <div class="actions">
+        <button id="sticker-import-cancel" class="button secondary" type="button">取消</button>
+        <button id="sticker-import-save" class="button" type="submit" disabled>上传表情</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="dav-remove-dialog" class="share-dialog" aria-labelledby="dav-remove-title">
+    <form method="dialog">
+      <h2 id="dav-remove-title">删除 WebDAV 来源？</h2>
+      <p id="dav-remove-name" class="muted"></p>
+      <div class="actions">
+        <button class="button secondary" value="cancel" autofocus>取消</button>
+        <button class="button danger" value="remove">删除</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="settings-toast" role="status" hidden></div>
+  <dialog id="album-candidate-dialog" class="clara-sheet" aria-labelledby="album-candidate-title">
+    <form method="dialog">
+      <h2 id="album-candidate-title">选择相册配置</h2>
+      <div id="album-candidates"></div>
+      <div class="actions"><button class="button secondary" value="" autofocus>取消</button></div>
+    </form>
+  </dialog>
+  <dialog id="dav-batch-cancel-dialog" class="clara-sheet">
+    <form method="dialog">
+      <h3>终止全量任务？</h3>
+      <p>当前扫描或转换会停止，已完成的 HLS 会保留。</p>
+      <div class="actions">
+        <button class="button secondary" value="back">返回</button>
+        <button class="button danger" value="cancel-batch">终止任务</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

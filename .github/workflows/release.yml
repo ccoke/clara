@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clara-stable-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'ccoke/clara'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release source
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          python3 scripts/github-android-release.py --check-tag
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: bash scripts/github-flutter-setup.sh
+      - name: Build and verify signed APK
+        env:
+          CI_COMMIT_TAG: ${{ github.ref_name }}
+          CLARA_RELEASE_KEYSTORE_BASE64: ${{ secrets.CLARA_RELEASE_KEYSTORE_BASE64 }}
+          CLARA_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.CLARA_RELEASE_KEYSTORE_PASSWORD }}
+          CLARA_RELEASE_KEY_ALIAS: ${{ secrets.CLARA_RELEASE_KEY_ALIAS }}
+          CLARA_RELEASE_KEY_PASSWORD: ${{ secrets.CLARA_RELEASE_KEY_PASSWORD }}
+          CLARA_RELEASE_CERT_SHA256: ${{ secrets.CLARA_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          test -n "$CLARA_RELEASE_KEYSTORE_BASE64"
+          umask 077
+          export CLARA_RELEASE_KEYSTORE_PATH="$(mktemp "$RUNNER_TEMP/clara-release.XXXXXX")"
+          trap 'rm -f "$CLARA_RELEASE_KEYSTORE_PATH"' EXIT
+          printf '%s' "$CLARA_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$CLARA_RELEASE_KEYSTORE_PATH"
+          unset CLARA_RELEASE_KEYSTORE_BASE64
+          (
+            cd app
+            flutter pub get --enforce-lockfile
+            flutter build apk --release --no-pub
+          )
+          python3 scripts/github-android-release.py
+      - name: Check Android version ordering
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          published="$(gh api --paginate "/repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name')"
+          if [[ -n "$published" ]]; then
+            previous="$(mktemp -d "$RUNNER_TEMP/clara-previous.XXXXXX")"
+            gh release download --repo "$GITHUB_REPOSITORY" --pattern latest.json --dir "$previous"
+            previous_code="$(jq -er '.versionCode | numbers' "$previous/latest.json")"
+            current_code="$(jq -er '.versionCode | numbers' dist/latest.json)"
+            if (( current_code <= previous_code )); then
+              printf '%s\n' 'The Android version code must increase on every stable release.' >&2
+              exit 1
+            fi
+          fi
+      - name: Publish self-hosted image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/$GITHUB_REPOSITORY:${GITHUB_REF_NAME#v}"
+          docker build --file deploy/Dockerfile --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --tag "$image" .
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+      - name: Publish verified release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk="$(jq -er '.file' dist/latest.json)"
+          metadata="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,isDraft --jq "map(select(.tagName == \"$GITHUB_REF_NAME\"))")"
+          if jq -e 'length == 0' <<< "$metadata" > /dev/null; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes
+          else
+            jq -e 'all(.[]; .isDraft == true)' <<< "$metadata" > /dev/null
+          fi
+          gh release upload "$GITHUB_REF_NAME" "dist/$apk" dist/latest.json --repo "$GITHUB_REPOSITORY" --clobber
+          image="ghcr.io/$GITHUB_REPOSITORY"
+          docker tag "$image:${GITHUB_REF_NAME#v}" "$image:latest"
+          docker push "$image:latest"
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest
