@@ -414,6 +414,9 @@ class OfflineStore {
     return write;
   }
 
+  /// Waits until all queued offline data writes have reached disk.
+  Future<void> flushWrites() => _writes;
+
   static Future<void> _writeAtomic(File file, String contents) async {
     await file.parent.create(recursive: true);
     final temp = File('${file.path}.tmp');

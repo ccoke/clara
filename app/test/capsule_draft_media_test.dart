@@ -137,6 +137,7 @@ void main() {
     await removed.cancelled;
     removed.result.complete('late-removed-video');
     await Future<void>.delayed(Duration.zero);
+    await store.flushWrites();
     expect(draft.canSave, isTrue);
     expect(draft.mediaIds, ['uploaded-photo', 'imported']);
     expect(draft.localMediaIds, isEmpty);
