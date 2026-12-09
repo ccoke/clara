@@ -8,11 +8,28 @@
 
 ## 快速安装服务（推荐）
 
-在装有 Docker、Docker Compose 和 `curl` 的 Linux x86-64（amd64）服务器或 NAS 上执行以下命令。Compose 会从 GitHub Container Registry 拉取预构建镜像 `ghcr.io/ccoke/clara:latest`。
+在装有 Docker 和 Docker Compose 的 Linux x86-64（amd64）服务器或 NAS 上，新建一个目录，将下方配置保存为 `compose.yaml`。它直接使用 GitHub Container Registry 上发布好的 Clara 镜像。
+
+```yaml
+services:
+  clara:
+    image: ghcr.io/ccoke/clara:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CLARA_PORT:-8080}:8080"
+    environment:
+      CLARA_PUBLIC_ORIGIN: ${CLARA_PUBLIC_ORIGIN:-}
+      CLARA_TRUSTED_PROXIES: ${CLARA_TRUSTED_PROXIES:-}
+    volumes:
+      - clara-data:/data
+
+volumes:
+  clara-data:
+```
+
+在 `compose.yaml` 所在目录启动服务：
 
 ```sh
-mkdir -p clara && cd clara
-curl -fsSL https://raw.githubusercontent.com/ccoke/clara/main/deploy/compose.public.yaml -o compose.yaml
 docker compose up -d
 docker compose ps
 ```
