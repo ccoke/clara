@@ -6,25 +6,43 @@
 - [Android 下载和版本记录](https://github.com/ccoke/clara/releases)
 - [项目源码](https://github.com/ccoke/clara)
 
-## 安装
+## 快速安装服务（推荐）
 
-1. 在 NAS 或服务器上安装 Docker 和 Docker Compose。在源码目录运行 `docker compose -f deploy/compose.public.yaml up -d`。数据保存在 `clara-data` 卷。
-2. 在服务端打开 `http://127.0.0.1:8080/`。远程管理时，可用 SSH 端口转发访问。按页面提示创建管理员，然后登录 Web 端。
-3. 用 HTTPS 反向代理对外提供实例。将 `CLARA_PUBLIC_ORIGIN` 设置为该 HTTPS 地址，若需要从可信反向代理识别访客来源，按实际部署设置 `CLARA_TRUSTED_PROXIES`。
-4. 从 GitHub Releases 下载最新的正式 APK，在 Android 上打开并按系统提示完成安装。然后在 App 内填完整实例地址并登录。
+在装有 Docker、Docker Compose 和 `curl` 的 Linux x86-64（amd64）服务器或 NAS 上执行以下命令。Compose 会从 GitHub Container Registry 拉取预构建镜像 `ghcr.io/ccoke/clara:latest`。
 
-空实例由先完成初始化的人取得管理员权限。请在受控网络完成初始化后再开放访问。可用 `docker compose -f deploy/compose.public.yaml ps` 查看服务状态。
+```sh
+mkdir -p clara && cd clara
+curl -fsSL https://raw.githubusercontent.com/ccoke/clara/main/deploy/compose.public.yaml -o compose.yaml
+docker compose up -d
+docker compose ps
+```
+
+服务默认监听服务器的 `127.0.0.1:8080`。在服务器上打开 `http://127.0.0.1:8080/`，按页面提示创建管理员。远程管理时，从自己的电脑运行 `ssh -N -L 8080:127.0.0.1:8080 用户名@服务器地址`，再用本机浏览器打开同一个地址。
+
+空实例由先完成初始化的人取得管理员权限。请在完成初始化后再通过 HTTPS 反向代理开放访问。在 `compose.yaml` 同目录的 `.env` 中设置 `CLARA_PUBLIC_ORIGIN=https://你的实例域名`，然后运行 `docker compose up -d` 应用配置。需要从可信反向代理识别访客来源时，按实际部署设置 `CLARA_TRUSTED_PROXIES`。
+
+数据保存在 Compose 管理的 `clara-data` 卷。更新服务时，在同一目录运行 `docker compose pull && docker compose up -d`。
+
+## 安装 Android App
+
+从 [GitHub Releases](https://github.com/ccoke/clara/releases/latest) 下载最新的正式 APK，在 Android 上打开并按系统提示完成安装。打开 App，填写手机可以访问的完整实例地址，再登录。
+
+## 从源码构建服务
+
+需要自定义服务镜像，或使用其他受 Dockerfile 支持的架构时，可用 Docker 从源码构建：
+
+```sh
+git clone https://github.com/ccoke/clara.git
+cd clara
+docker build -f deploy/Dockerfile -t clara:local .
+CLARA_IMAGE=clara:local docker compose -f deploy/compose.public.yaml up -d
+```
+
+启动后，按上面的快速安装步骤访问 Web 并初始化管理员。
 
 ## 开发
 
 准备 Flutter 3.47.0、JDK 17、Android SDK Platform 36 和 Build Tools 36.0.0。后端使用 Go 1.26.11，网页验证码资源使用 Node.js 22 和 npm。构建容器需要 Docker。运行视频转码时需要 FFmpeg，容器已包含。
-
-在仓库根目录构建并运行完整 Web 实例：
-
-```sh
-docker build -f deploy/Dockerfile -t clara:dev .
-CLARA_IMAGE=clara:dev docker compose -f deploy/compose.public.yaml up -d
-```
 
 分别检查 Go、Web 资源和 Flutter：
 
