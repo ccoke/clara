@@ -40,7 +40,7 @@ def main():
         badging,
         re.MULTILINE,
     )
-    if package is None or package.groups() != ("com.clara.clara_app", version_code, version):
+    if package is None or package.groups() != ("com.ccoke.clara", version_code, version):
         sys.exit("The APK package or Android version does not match the release.")
 
     name = f"clara-{version}.apk"
