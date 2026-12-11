@@ -28,9 +28,8 @@ class _SliderCoordinateProvider extends SliderCaptchaClientProvider {
 }
 
 void main() {
-  test('instance URLs require HTTPS except for local development', () {
+  test('instance URLs accept HTTP and HTTPS', () {
     for (final address in [
-      'http://192.168.1.20/api/v1',
       'http://localhost.example.test/api/v1',
       'https://user@example.test/api/v1',
     ]) {
@@ -55,6 +54,10 @@ void main() {
     expect(
       ClaraApi(baseUrl: 'http://127.0.0.1:8080/api/v1').baseUrl,
       'http://127.0.0.1:8080/api/v1',
+    );
+    expect(
+      ClaraApi(baseUrl: 'http://192.168.1.20:18081').baseUrl,
+      'http://192.168.1.20:18081/api/v1',
     );
   });
 

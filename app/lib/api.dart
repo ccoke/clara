@@ -240,9 +240,8 @@ class ClaraApi {
         uri.hasFragment) {
       throw const HttpException('请输入有效的实例地址');
     }
-    final loopback = const {'127.0.0.1', '::1', 'localhost'}.contains(uri.host);
-    if (uri.scheme != 'https' && !(uri.scheme == 'http' && loopback)) {
-      throw const HttpException('请使用 HTTPS 实例地址，本机调试可使用 HTTP 回环地址');
+    if (uri.scheme != 'https' && uri.scheme != 'http') {
+      throw const HttpException('实例地址必须使用 HTTP 或 HTTPS');
     }
     final path = uri.path.replaceFirst(RegExp(r'/+$'), '');
     final apiPath = path.endsWith('/api/v1') ? path : '$path/api/v1';
