@@ -1,10 +1,39 @@
 # 清来 Clara
 
-清来是一个自托管家庭记录工具。用 Android App 和网页记录家庭时间线，整理照片与视频，邀请家人共同记录，也可以把选定内容分享给访客。
+清来是一个自托管的家庭记录工具，提供 **Android App** 和 **Web 网页端**。家人可以共同记录时间线、整理照片和视频，也可以把选定的内容通过链接分享给访客。
 
 - [清来官网](https://clara.itcp.site/)
 - [Android 下载和版本记录](https://github.com/ccoke/clara/releases)
 - [项目源码](https://github.com/ccoke/clara)
+
+## App 和 Web 怎么访问
+
+先按下方步骤部署 Clara 服务。Web 和 Android App 都连接同一个实例，使用同一套账号和数据。
+
+| 入口 | 使用方式 |
+| --- | --- |
+| Web 网页端 | 在电脑或手机浏览器打开 `http://服务器地址:8080/`。首次访问按提示创建管理员，之后登录即可记录和管理时间线。 |
+| Android App | 从 [GitHub Releases](https://github.com/ccoke/clara/releases/latest) 下载并安装 APK。打开 App，填写手机能访问的完整实例地址，再用实例账号登录。 |
+| 访客分享页 | 直接在浏览器打开收到的分享链接，无需安装 App 或创建账号。设置了访问密码时，按提示输入。 |
+
+局域网部署时，实例地址可以用服务器的局域网 IP 和映射端口，例如 `http://192.168.1.10:8080/`。配置了 HTTPS 反向代理时，填写对应的 HTTPS 地址。
+
+## 功能清单
+
+- **家庭时间线**：按日期记录胶囊，添加文字、照片、视频和地点，把重要时刻标记为里程碑。
+- **家庭协作**：邀请家人加入时间线，管理成员权限，并通过评论和点赞互动。
+- **分享合集**：把选定的胶囊整理成合集，生成可设置有效期和密码的分享链接。访客可在浏览器预览和下载允许分享的媒体。
+- **媒体来源**：上传本地照片和视频，接入 WebDAV，或配置飞牛 AI 相册作为素材来源。服务端支持 HLS 视频播放和可选的 GPU 转码。
+- **记录管理**：编辑胶囊、从回收站恢复误删记录，也能在离线时暂存编辑，联网后同步。
+
+## 真机截图
+
+以下两张截图展示同一个 Clara 访客分享页在手机浏览器里的实际效果。
+
+<p>
+  <a href="docs/screenshots/web-share-7272.jpg"><img src="docs/screenshots/web-share-7272.jpg" alt="手机浏览器中的 Clara 访客分享页全貌，点击查看原图" width="180"></a>
+  <a href="docs/screenshots/web-share-7273.jpg"><img src="docs/screenshots/web-share-7273.jpg" alt="手机浏览器中的 Clara 访客分享页，点击查看原图" width="180"></a>
+</p>
 
 ## 快速安装服务（推荐）
 
@@ -78,10 +107,6 @@ stat -c '%g' /dev/dri/renderD128
 NVIDIA 显卡目前没有 Clara 可用的硬件转码路径。即使通过 NVIDIA Container Toolkit 将显卡暴露给容器，Clara 当前的转码代码仍使用 `h264_vaapi`，没有调用 NVENC，因此这项映射不会启用 NVIDIA 硬件转码。
 
 数据保存在 Compose 管理的 `clara-data` 卷。更新服务时，在同一目录运行 `docker compose pull && docker compose up -d`。
-
-## 安装 Android App
-
-从 [GitHub Releases](https://github.com/ccoke/clara/releases/latest) 下载最新的正式 APK，在 Android 上打开并按系统提示完成安装。打开 App，填写手机可以访问的完整实例地址，再登录。
 
 ## 从源码构建服务
 
