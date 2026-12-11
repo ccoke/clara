@@ -149,7 +149,7 @@ class _LoginPageState extends State<LoginPage> {
   final _server = TextEditingController(
     text: const String.fromEnvironment(
       'CLARA_API_BASE_URL',
-      defaultValue: 'http://127.0.0.1:8080/api/v1',
+      defaultValue: 'http://127.0.0.1:8080',
     ),
   );
   final _confirmPassword = TextEditingController();

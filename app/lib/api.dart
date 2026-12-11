@@ -244,7 +244,9 @@ class ClaraApi {
     if (uri.scheme != 'https' && !(uri.scheme == 'http' && loopback)) {
       throw const HttpException('请使用 HTTPS 实例地址，本机调试可使用 HTTP 回环地址');
     }
-    return uri.toString().replaceFirst(RegExp(r'/+$'), '');
+    final path = uri.path.replaceFirst(RegExp(r'/+$'), '');
+    final apiPath = path.endsWith('/api/v1') ? path : '$path/api/v1';
+    return uri.replace(path: apiPath).toString();
   }
 
   final String baseUrl;

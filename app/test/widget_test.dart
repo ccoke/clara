@@ -41,6 +41,18 @@ void main() {
       'https://example.test/api/v1',
     );
     expect(
+      ClaraApi(baseUrl: 'https://example.test').baseUrl,
+      'https://example.test/api/v1',
+    );
+    expect(
+      ClaraApi(baseUrl: 'https://example.test/family').baseUrl,
+      'https://example.test/family/api/v1',
+    );
+    expect(
+      ClaraApi(baseUrl: 'https://example.test/family/api/v1').baseUrl,
+      'https://example.test/family/api/v1',
+    );
+    expect(
       ClaraApi(baseUrl: 'http://127.0.0.1:8080/api/v1').baseUrl,
       'http://127.0.0.1:8080/api/v1',
     );

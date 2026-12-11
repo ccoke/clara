@@ -16,9 +16,8 @@ services:
     image: ghcr.io/ccoke/clara:latest
     restart: unless-stopped
     ports:
-      - "127.0.0.1:${CLARA_PORT:-8080}:8080"
+      - "${CLARA_BIND_HOST:-0.0.0.0}:${CLARA_PORT:-8080}:8080"
     environment:
-      CLARA_PUBLIC_ORIGIN: ${CLARA_PUBLIC_ORIGIN:-}
       CLARA_TRUSTED_PROXIES: ${CLARA_TRUSTED_PROXIES:-}
     volumes:
       - clara-data:/data
@@ -34,9 +33,49 @@ docker compose up -d
 docker compose ps
 ```
 
-服务默认监听服务器的 `127.0.0.1:8080`。在服务器上打开 `http://127.0.0.1:8080/`，按页面提示创建管理员。远程管理时，从自己的电脑运行 `ssh -N -L 8080:127.0.0.1:8080 用户名@服务器地址`，再用本机浏览器打开同一个地址。
+服务默认监听服务器所有网卡的 `8080` 端口。在浏览器中打开 `http://服务器地址:8080/`，按页面提示创建管理员。也可以在 `.env` 中将 `CLARA_BIND_HOST` 设为指定网卡地址，或将 `CLARA_PORT` 改为其他端口。
 
-空实例由先完成初始化的人取得管理员权限。请在完成初始化后再通过 HTTPS 反向代理开放访问。在 `compose.yaml` 同目录的 `.env` 中设置 `CLARA_PUBLIC_ORIGIN=https://你的实例域名`，然后运行 `docker compose up -d` 应用配置。需要从可信反向代理识别访客来源时，按实际部署设置 `CLARA_TRUSTED_PROXIES`。
+空实例由先完成初始化的人取得管理员权限。管理员可在 Clara 的分享设置中配置公网分享链接使用的地址。HTTPS 由用户的反向代理负责。只有需要让 Clara 识别反向代理后面的真实访客 IP 时，才需要设置 `CLARA_TRUSTED_PROXIES`，值应填写反向代理连接 Clara 时使用的来源 IP 或网段。
+
+### 接入飞牛 AI 相册
+
+先在飞牛上开启 SSH，在终端运行 `sudo find / -type f -name photo.db 2>/dev/null` 查找相册数据库。常见位置是 `/usr/local/apps/@appdata/trim.photos/db/photo.db`，不同飞牛版本或安装情况可能不同，请以实际查找结果为准。该数据库只需只读挂载到 Clara 容器。
+
+假设查找到的数据库位于 `/usr/local/apps/@appdata/trim.photos/db/photo.db`，在 `compose.yaml` 的 `clara` 服务 `volumes` 下增加数据库所在目录的只读挂载：
+
+```yaml
+      - /usr/local/apps/@appdata/trim.photos/db:/fnnas:ro
+```
+
+保留已有的 `clara-data:/data` 卷。若实际数据库目录不同，请将示例中的主机路径改为 `photo.db` 所在目录。然后在 Compose 文件所在目录运行 `docker compose up -d` 重建服务。
+
+接着先在 Clara 的「实例设置 → WebDAV」添加并启用飞牛照片目录，再到「实例设置 → AI 相册」点击「检测并启用」。检测会尝试匹配相册账号、照片目录和 WebDAV 来源。默认容器内数据库路径为 `/fnnas/photo.db`，通常不需要修改高级设置。当前版本要求相册数据库版本为 `1008`。
+
+### 配置 GPU 转码
+
+Clara 的 HLS 视频转码使用 FFmpeg VA-API。Intel 核显和 AMD 显卡在 Linux 上都通过 `/dev/dri` 设备提供 VA-API，Compose 配置方式相同。先在 NAS 上确认渲染设备和其所属组的数字 GID：
+
+```sh
+ls -l /dev/dri/renderD*
+stat -c '%g' /dev/dri/renderD128
+```
+
+在 `compose.yaml` 的 `clara` 服务下增加设备映射、组权限和环境变量。将 `render GID` 替换为上一步查到的数字。如果设备不是 `renderD128`，把下面主机设备路径改成实际路径；容器内仍映射到 `/dev/dri/renderD128`。
+
+```yaml
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    group_add:
+      - "render GID"
+    environment:
+      CLARA_TRUSTED_PROXIES: ${CLARA_TRUSTED_PROXIES:-}
+      CLARA_HLS_ENCODER: auto
+      CLARA_HLS_VAAPI_DEVICE: /dev/dri/renderD128
+```
+
+如果 `environment` 中已有 `CLARA_TRUSTED_PROXIES`，保留原有配置并添加后两项即可。容器还需要与显卡匹配的 VA-API 用户态驱动。当前发布镜像基于 Alpine 并安装 FFmpeg，但没有安装显卡驱动；自行构建镜像时，Intel 可加入 Alpine 的 `intel-media-driver`，AMD 可加入 `mesa-va-gallium`。宿主机本身也需要正常安装并加载显卡驱动。配置后若 VA-API 编码不可用，视频 HLS 会回退到 CPU 编码。
+
+NVIDIA 显卡目前没有 Clara 可用的硬件转码路径。即使通过 NVIDIA Container Toolkit 将显卡暴露给容器，Clara 当前的转码代码仍使用 `h264_vaapi`，没有调用 NVENC，因此这项映射不会启用 NVIDIA 硬件转码。
 
 数据保存在 Compose 管理的 `clara-data` 卷。更新服务时，在同一目录运行 `docker compose pull && docker compose up -d`。
 
