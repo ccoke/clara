@@ -28,12 +28,16 @@
 
 ## 真机截图
 
-以下两张截图展示同一个 Clara 访客分享页在手机浏览器里的实际效果。
+Clara 同时提供 Android App 和 Web 访客分享页。下面是真机页面，点击截图可查看原图。
 
 <p>
-  <a href="docs/screenshots/web-share-7272.jpg"><img src="docs/screenshots/web-share-7272.jpg" alt="手机浏览器中的 Clara 访客分享页全貌，点击查看原图" width="180"></a>
-  <a href="docs/screenshots/web-share-7273.jpg"><img src="docs/screenshots/web-share-7273.jpg" alt="手机浏览器中的 Clara 访客分享页，点击查看原图" width="180"></a>
+  <a href="docs/screenshots/app-timeline.jpg"><img src="docs/screenshots/app-timeline.jpg" alt="Clara Android App 家庭时间线" width="180"></a>
+  <a href="docs/screenshots/app-create-capsule.jpg"><img src="docs/screenshots/app-create-capsule.jpg" alt="Clara Android App 新建胶囊并选择素材来源" width="180"></a>
+  <a href="docs/screenshots/app-instance-settings.jpg"><img src="docs/screenshots/app-instance-settings.jpg" alt="Clara Android App 实例设置与媒体服务配置" width="180"></a>
+  <a href="docs/screenshots/web-share.jpg"><img src="docs/screenshots/web-share.jpg" alt="手机浏览器访问 Clara Web 访客分享页" width="180"></a>
 </p>
+
+Android App 的时间线以日期卡片呈现家庭记录，可以查看文字、地点和媒体，也能点赞、评论或分享。新建胶囊时可填写标题与正文、选择日期和里程碑，并从本地上传、WebDAV 或 AI 相册添加照片和视频。实例设置集中管理服务地址、登录安全、WebDAV、飞牛 AI 相册、AI 文案、通知、分享链接和存储转码选项。Web 访客页无需安装 App，打开分享链接即可浏览获准分享的记录和媒体。
 
 ## 快速安装服务（推荐）
 
