@@ -1,4 +1,8 @@
-# 清来 Clara
+<div align="center">
+  <img src="app/assets/clara-mark.png" alt="清来 Clara 标志" width="96">
+  <h1>清来 Clara</h1>
+  <p>记录家庭时间线，和重要的人一起回看</p>
+</div>
 
 清来是一个自托管的家庭记录工具，提供 **Android App** 和 **Web 网页端**。家人可以共同记录时间线、整理照片和视频，也可以把选定的内容通过链接分享给访客。
 
