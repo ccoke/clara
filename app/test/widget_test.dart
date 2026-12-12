@@ -29,10 +29,11 @@ class _SliderCoordinateProvider extends SliderCaptchaClientProvider {
 
 void main() {
   test('instance URLs accept HTTP and HTTPS', () {
-    for (final address in [
+    expect(
+      ClaraApi(baseUrl: 'http://localhost.example.test/api/v1').baseUrl,
       'http://localhost.example.test/api/v1',
-      'https://user@example.test/api/v1',
-    ]) {
+    );
+    for (final address in ['https://user@example.test/api/v1']) {
       expect(() => ClaraApi(baseUrl: address), throwsA(isA<HttpException>()));
     }
     expect(

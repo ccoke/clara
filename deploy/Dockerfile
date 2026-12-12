@@ -14,7 +14,7 @@ COPY web/captcha-ui/ ./
 RUN npm run build
 
 FROM alpine:3.23
-RUN apk add --no-cache ffmpeg ca-certificates && adduser -D -u 10001 clara && mkdir -p /data /app/web && chown -R clara:clara /data /app
+RUN apk add --no-cache ffmpeg mesa-va-gallium ca-certificates && adduser -D -u 10001 clara && mkdir -p /data /app/web && chown -R clara:clara /data /app
 COPY --from=build /out/clara /app/clara
 COPY web/ /app/web/
 COPY --from=web-assets /src/web/vendor/clara-captcha.js /app/web/vendor/clara-captcha.js
