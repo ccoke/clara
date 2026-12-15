@@ -288,6 +288,130 @@ function localDate() {
   return [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
 }
 
+function parseCapsuleDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+  if (!match) return null;
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  if (year < 1900) return null;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+    ? {year, month, day}
+    : null;
+}
+
+function capsuleDateLabel(value) {
+  const date = parseCapsuleDate(value);
+  return date ? `${date.year}年${date.month}月${date.day}日` : '选择日期';
+}
+
+function validCapsuleDate(value) {
+  return Boolean(parseCapsuleDate(value));
+}
+
+function mountCapsuleDatePicker(form, initialValue, onChange) {
+  const input = form.elements.namedItem('eventDate');
+  const button = form.querySelector('[data-date-open]');
+  const label = form.querySelector('[data-date-label]');
+  const panel = form.querySelector('[data-date-panel]');
+  const monthSelect = form.querySelector('[data-date-month]');
+  const yearSelect = form.querySelector('[data-date-year]');
+  const days = form.querySelector('[data-date-days]');
+  const previousMonth = form.querySelector('[data-date-prev]');
+  const selected = parseCapsuleDate(initialValue) || parseCapsuleDate(localDate());
+  let visible = {year:selected.year, month:selected.month};
+  const monthNames = ['1 月','2 月','3 月','4 月','5 月','6 月','7 月','8 月','9 月','10 月','11 月','12 月'];
+  const today = parseCapsuleDate(localDate());
+
+  function dateValue(year, month, day) {
+    return [year, String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
+  }
+
+  function render() {
+    monthSelect.replaceChildren(...monthNames.map((name, index) => {
+      const option = document.createElement('option');
+      option.value = String(index + 1);
+      option.textContent = name;
+      option.selected = index + 1 === visible.month;
+      return option;
+    }));
+    const maxYear = Math.max(today.year + 5, visible.year);
+    yearSelect.replaceChildren(...Array.from({length:maxYear - 1899}, (_, index) => {
+      const year = maxYear - index;
+      const option = document.createElement('option');
+      option.value = String(year);
+      option.textContent = `${year} 年`;
+      option.selected = year === visible.year;
+      return option;
+    }));
+    const firstWeekday = (new Date(Date.UTC(visible.year, visible.month - 1, 1)).getUTCDay() + 6) % 7;
+    const daysInMonth = new Date(Date.UTC(visible.year, visible.month, 0)).getUTCDate();
+    const cells = Array.from({length:firstWeekday}, () => {
+      const blank = document.createElement('span');
+      blank.className = 'capsule-date-blank';
+      blank.setAttribute('aria-hidden', 'true');
+      return blank;
+    });
+    for (let day = 1; day <= daysInMonth; day++) {
+      const value = dateValue(visible.year, visible.month, day);
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'capsule-date-day';
+      cell.textContent = String(day);
+      cell.dataset.date = value;
+      cell.setAttribute('aria-label', `${visible.year}年${visible.month}月${day}日`);
+      cell.setAttribute('aria-pressed', String(value === input.value));
+      if (value === input.value) cell.classList.add('is-selected');
+      if (value === dateValue(today.year, today.month, today.day)) cell.classList.add('is-today');
+      cell.onclick = () => {
+        input.value = value;
+        label.textContent = capsuleDateLabel(value);
+        panel.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        button.focus();
+        onChange();
+      };
+      cells.push(cell);
+    }
+    days.replaceChildren(...cells);
+    monthSelect.value = String(visible.month);
+    yearSelect.value = String(visible.year);
+    previousMonth.disabled = visible.year === 1900 && visible.month === 1;
+  }
+
+  input.value = dateValue(selected.year, selected.month, selected.day);
+  label.textContent = capsuleDateLabel(input.value);
+  monthSelect.onchange = () => { visible.month = Number(monthSelect.value); render(); };
+  yearSelect.onchange = () => { visible.year = Number(yearSelect.value); render(); };
+  previousMonth.onclick = () => {
+    const previous = new Date(Date.UTC(visible.year, visible.month - 2, 1));
+    visible = {year:previous.getUTCFullYear(), month:previous.getUTCMonth() + 1};
+    render();
+  };
+  form.querySelector('[data-date-next]').onclick = () => {
+    const next = new Date(Date.UTC(visible.year, visible.month, 1));
+    visible = {year:next.getUTCFullYear(), month:next.getUTCMonth() + 1};
+    render();
+  };
+  button.onclick = () => {
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) {
+      const current = parseCapsuleDate(input.value);
+      if (current) visible = {year:current.year, month:current.month};
+      render();
+      days.querySelector('.is-selected')?.focus();
+    }
+  };
+  form.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || panel.hidden) return;
+    event.preventDefault();
+    panel.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    button.focus();
+  });
+  render();
+}
+
 function clientID() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join('');
 }
@@ -375,7 +499,22 @@ async function openEditor(timelineId, capsule = null) {
           <button type="button" class="text-button" data-copy-dismiss>关闭预览</button>
         </div>
       </section>
-      <label class="field">发生日期<input name="eventDate" type="date" value="${esc(draft.eventDate)}" required></label>
+      <div class="field capsule-date-field"><span>发生日期</span>
+        <input type="hidden" name="eventDate" value="${esc(draft.eventDate)}">
+        <button type="button" class="capsule-date-open" data-date-open aria-expanded="false">
+          ${claraIcon('calendar')}<span data-date-label>${esc(capsuleDateLabel(draft.eventDate))}</span>
+        </button>
+        <div class="capsule-date-calendar" data-date-panel hidden>
+          <div class="capsule-date-calendar-header">
+            <button type="button" class="icon-button" data-date-prev aria-label="上个月"><span class="capsule-date-prev-icon">${claraIcon('chevron')}</span></button>
+            <label><span class="visually-hidden">月份</span><select data-date-month aria-label="月份"></select></label>
+            <label><span class="visually-hidden">年份</span><select data-date-year aria-label="年份"></select></label>
+            <button type="button" class="icon-button" data-date-next aria-label="下个月">${claraIcon('chevron')}</button>
+          </div>
+          <div class="capsule-date-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="capsule-date-days" data-date-days role="group" aria-label="选择发生日期"></div>
+        </div>
+      </div>
       <label><input name="milestone" type="checkbox" ${draft.milestone ? 'checked' : ''}> 标记为里程碑</label>
       <p class="muted" data-sort-hint hidden>素材 · 长按拖动排序</p>
       <h3 data-copy-heading tabindex="-1" hidden>选择参考素材</h3>
@@ -422,6 +561,8 @@ async function openEditor(timelineId, capsule = null) {
     locationStatus.textContent = text;
     locationStatus.hidden = !text;
   };
+  if (!validCapsuleDate(draft.eventDate)) draft.eventDate = localDate();
+  mountCapsuleDatePicker(form, draft.eventDate, storeDraft);
   let shareOptions = [];
   async function loadShareOptions() {
     if (claraOffline.disconnected) return;
@@ -1057,6 +1198,7 @@ async function openEditor(timelineId, capsule = null) {
     if (submit.disabled) return;
     storeDraft();
     if (!draft.title.trim()) { errorText.textContent = '请输入标题'; return; }
+    if (!validCapsuleDate(draft.eventDate)) { errorText.textContent = '请选择有效的发生日期'; return; }
     saving = true;
     showRecentLocations(false);
     errorText.textContent = '';

@@ -620,6 +620,31 @@ class _GalleryViewerPageState extends State<_GalleryViewerPage> {
   }
 }
 
+class CapsuleMediaContentPreview extends StatelessWidget {
+  const CapsuleMediaContentPreview({
+    super.key,
+    required this.api,
+    required this.mediaId,
+    required this.cacheScope,
+    this.active = true,
+  });
+
+  final ClaraApi api;
+  final String mediaId;
+  final String? cacheScope;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => _GalleryViewerPage(
+    key: ValueKey(mediaId),
+    api: api,
+    mediaId: mediaId,
+    active: active,
+    initialPreview: null,
+    cacheScope: cacheScope,
+  );
+}
+
 class _PhotoProgress extends StatelessWidget {
   const _PhotoProgress({this.chunk, this.label = '加载原图', this.value});
 

@@ -8,6 +8,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:forui/forui.dart';
 import 'package:slider_captcha/slider_captcha.dart';
+import 'package:video_player/video_player.dart';
 
 import 'api.dart';
 import 'capsule_comments.dart';
@@ -15,6 +16,7 @@ import 'capsule_conflict_merge.dart';
 import 'notification_row.dart';
 import 'capsule_draft_media.dart';
 import 'capsule_gallery.dart';
+import 'media_gallery.dart';
 import 'capsule_location.dart';
 import 'capsule_share_destination.dart';
 import 'capsule_trash.dart';
@@ -2097,6 +2099,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     DateTime eventDate,
   ) async {
     if (draft.picking) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     draft.setPicking(true);
     try {
       await _showMediaSourcePicker(timeline, draft, eventDate);
@@ -2225,6 +2228,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         draft.addImport(
           name: asset.name,
           isVideo: asset.isVideo,
+          previewAsset: asset,
           import: (onProgress, cancelled) async {
             final items = await api.importAIAlbum(
               timelineId: timeline.id,
@@ -2276,6 +2280,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         draft.addImport(
           name: asset.name,
           isVideo: asset.isVideo,
+          previewAsset: asset,
           import: (onProgress, cancelled) async {
             final items = await api.importWebDAV(
               sourceId: asset.source.id,
@@ -2331,6 +2336,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           name: file.name,
           isVideo: _isVideoFile(file.name),
           open: () async => file.path,
+          previewPath: file.path,
         );
       }
     } catch (error) {
@@ -2348,6 +2354,213 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     r'\.(mp4|m4v|mov|mkv|webm|avi|3gp|mpeg|mpg|mts|m2ts)$',
     caseSensitive: false,
   ).hasMatch(name);
+
+  Future<void> _showDraftMediaPreview(
+    CapsuleDraftMedia draft,
+    String key,
+  ) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final items = draft.items;
+    final initial = items.indexWhere((item) => item.key == key);
+    if (initial < 0 || !mounted) return;
+    final assets = items.map(_CapsuleDraftPreviewAsset.new).toList();
+    final sourceMedia = WebDavGalleryMedia(
+      widget.api,
+      cacheScope: widget.offlineStore.mediaCacheScope,
+    );
+    final sourceAssets = assets
+        .map((asset) => asset.item.previewAsset)
+        .whereType<WebDavGalleryAsset>()
+        .where((asset) => asset.source.id.isNotEmpty)
+        .toList();
+    unawaited(sourceMedia.refreshHls(sourceAssets));
+    try {
+      await showGalleryPreview<_CapsuleDraftPreviewAsset>(
+        context,
+        assets: assets,
+        initial: initial,
+        titleBuilder: (asset) => _shortMediaName(asset.item.name),
+        buildMedia: (context, asset, active) {
+          final item = asset.item;
+          final source = item.previewAsset;
+          if (source != null &&
+              (source.source.id.isNotEmpty ||
+                  (item.mediaId == null &&
+                      source.source.previewEnabled != false))) {
+            return ListenableBuilder(
+              listenable: draft,
+              builder: (context, _) => _withDraftPreviewStatus(
+                item,
+                sourceMedia.preview(context, source, active),
+              ),
+            );
+          }
+          if (source?.source.id.isEmpty == true &&
+              source?.source.previewEnabled == false &&
+              item.mediaId == null) {
+            return ListenableBuilder(
+              listenable: draft,
+              builder: (context, _) => _withDraftPreviewStatus(
+                item,
+                const Center(
+                  child: Text(
+                    '此素材来源暂不支持预览，导入完成后即可查看。',
+                    style: TextStyle(color: Colors.white),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            );
+          }
+          return ListenableBuilder(
+            listenable: draft,
+            builder: (context, _) =>
+                _draftMediaPreviewContent(context, item, active),
+          );
+        },
+      );
+    } finally {
+      sourceMedia.dispose();
+    }
+  }
+
+  Widget _draftMediaPreviewContent(
+    BuildContext context,
+    DraftMediaItem item,
+    bool active,
+  ) {
+    final localPath = item.localPath ?? item.previewPath;
+    final mediaId = item.mediaId;
+    Widget content;
+    if (localPath != null) {
+      if (item.isVideo && active) {
+        content = GalleryVideoPreview(
+          key: ValueKey(localPath),
+          createController: () => VideoPlayerController.file(File(localPath)),
+          poster: item.thumbnail == null
+              ? null
+              : FutureBuilder<Uint8List?>(
+                  future: item.thumbnail,
+                  builder: (context, snapshot) => snapshot.data == null
+                      ? const SizedBox.shrink()
+                      : Image.memory(snapshot.data!, fit: BoxFit.contain),
+                ),
+        );
+      } else if (!item.isVideo) {
+        content = InteractiveViewer(
+          minScale: .75,
+          maxScale: 5,
+          child: Image.file(
+            File(localPath),
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => const Icon(
+              Icons.broken_image_outlined,
+              color: Colors.white,
+              size: 48,
+            ),
+          ),
+        );
+      } else {
+        content = FutureBuilder<Uint8List?>(
+          future: item.thumbnail,
+          builder: (context, snapshot) => snapshot.data == null
+              ? const Center(
+                  child: Icon(
+                    Icons.play_circle_outline,
+                    size: 52,
+                    color: Colors.white,
+                  ),
+                )
+              : Image.memory(snapshot.data!, fit: BoxFit.contain),
+        );
+      }
+    } else if (mediaId != null && item.status == DraftMediaStatus.ready) {
+      content = CapsuleMediaContentPreview(
+        api: widget.api,
+        mediaId: mediaId,
+        cacheScope: widget.offlineStore.mediaCacheScope,
+        active: active,
+      );
+    } else if (item.thumbnail != null) {
+      content = FutureBuilder<Uint8List?>(
+        future: item.thumbnail,
+        builder: (context, snapshot) {
+          final thumbnail = snapshot.data;
+          if (thumbnail == null) {
+            return const Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            );
+          }
+          final image = Image.memory(thumbnail, fit: BoxFit.contain);
+          return item.isVideo
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    image,
+                    const Center(
+                      child: Icon(
+                        Icons.play_circle_outline,
+                        size: 56,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                )
+              : InteractiveViewer(minScale: .75, maxScale: 5, child: image);
+        },
+      );
+    } else if (item.status == DraftMediaStatus.failed) {
+      content = Center(
+        child: Text(
+          item.error ?? '素材添加失败',
+          style: const TextStyle(color: Colors.white),
+          textAlign: TextAlign.center,
+        ),
+      );
+    } else {
+      content = const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
+    }
+    return _withDraftPreviewStatus(item, content);
+  }
+
+  Widget _withDraftPreviewStatus(DraftMediaItem item, Widget content) {
+    final status = item.status == DraftMediaStatus.failed
+        ? item.error ?? item.statusLabel
+        : item.statusLabel;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        content,
+        if (status.isNotEmpty)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 20,
+            child: Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.black87,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  child: Text(
+                    status,
+                    style: const TextStyle(color: Colors.white),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _draftMediaPicker(
     Timeline? timeline,
@@ -2375,6 +2588,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               cacheScope: widget.offlineStore.mediaCacheScope,
               onReorder: draft.reorder,
               onRemove: draft.remove,
+              onPreview: (key) => _showDraftMediaPreview(draft, key),
               onRetry: draft.retry,
               selectedForCopy: copy.selecting ? copy.selected : null,
               onCopyToggle: copy.generating
@@ -2421,6 +2635,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     BuildContext context,
     DateTime initialDate,
   ) {
+    FocusScope.of(context).unfocus();
     final firstDate = DateTime(1900);
     final current = DateUtils.dateOnly(initialDate);
     final today = DateUtils.dateOnly(DateTime.now());
@@ -2767,6 +2982,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Future<void> _showCreateCapsule() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final timeline = _currentTimeline;
     if (timeline == null) {
       _showInfo('请先创建一条时间线。');
@@ -2851,7 +3067,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                                       controller: title,
                                       focusNode: titleFocus,
                                       maxLength: 100,
-                                      autofocus: true,
                                     ),
                                     const SizedBox(height: 10),
                                     _accessibleTextField(
@@ -3249,6 +3464,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Future<void> _selectTab(int tab) async {
+    if (tab == 1) FocusManager.instance.primaryFocus?.unfocus();
     if (_tab == tab) return;
     setState(() => _tab = tab);
   }
@@ -3263,7 +3479,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           textField: true,
           child: TextField(
             controller: _searchController,
-            autofocus: true,
             decoration: const InputDecoration(
               prefixIcon: Icon(Icons.search),
               labelText: '搜索标题或内容',
@@ -4013,6 +4228,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Future<void> _showEditCapsule(CapsuleItem item) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final draft = _editCapsuleDrafts[item.id];
     final draftMedia = _editCapsuleMedia.putIfAbsent(
       item.id,
@@ -5226,6 +5442,17 @@ class _CapsuleCopyDraft {
   List<String> lastMedia = const [];
 }
 
+class _CapsuleDraftPreviewAsset extends GalleryAsset {
+  _CapsuleDraftPreviewAsset(this.item)
+    : super(
+        id: item.key,
+        name: item.name,
+        kind: item.isVideo ? 'video' : 'image',
+      );
+
+  final DraftMediaItem item;
+}
+
 class ClaraMediaGrid extends StatelessWidget {
   const ClaraMediaGrid({
     super.key,
@@ -5235,6 +5462,7 @@ class ClaraMediaGrid extends StatelessWidget {
     required this.onRemove,
     this.media = const {},
     this.cacheScope,
+    this.onPreview,
     this.onRetry,
     this.selectedForCopy,
     this.onCopyToggle,
@@ -5244,6 +5472,7 @@ class ClaraMediaGrid extends StatelessWidget {
   final Map<String, DraftMediaItem> media;
   final ClaraApi api;
   final String? cacheScope;
+  final ValueChanged<String>? onPreview;
   final void Function(int from, int to) onReorder;
   final void Function(String key) onRemove;
   final void Function(DraftMediaItem)? onRetry;
@@ -5348,6 +5577,7 @@ class ClaraMediaGrid extends StatelessWidget {
             builder: (context, candidates, rejected) => Semantics(
               label: '${index == 0 ? '封面，' : ''}素材 ${index + 1}，$name',
               customSemanticsActions: {
+                CustomSemanticsAction(label: '预览素材'): () => onPreview?.call(id),
                 if (index > 0)
                   CustomSemanticsAction(label: '向前移动素材'): () =>
                       onReorder(index, index - 1),
@@ -5371,17 +5601,26 @@ class ClaraMediaGrid extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: candidates.isEmpty
-                            ? null
-                            : Border.all(
-                                color: Theme.of(context).colorScheme.primary,
-                                width: 2,
-                              ),
+                    Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
                         borderRadius: BorderRadius.circular(12),
+                        onTap: onPreview == null ? null : () => onPreview!(id),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: candidates.isEmpty
+                                ? null
+                                : Border.all(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                    width: 2,
+                                  ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: tile(),
+                        ),
                       ),
-                      child: tile(),
                     ),
                     if (index == 0)
                       Positioned(
@@ -5539,7 +5778,9 @@ class _DraftMediaTileState extends State<_DraftMediaTile> {
       cacheWidth: 240,
       errorBuilder: (_, _, _) => cover(null),
     );
-    final localPath = item?.isVideo == false ? item?.localPath : null;
+    final localPath = item?.isVideo == false
+        ? item?.localPath ?? item?.previewPath
+        : null;
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: ColoredBox(

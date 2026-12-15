@@ -258,3 +258,74 @@
   text-align: start;
   overflow-wrap: anywhere;
 }
+
+.capsule-date-field { position: relative }
+.capsule-date-field input[type="hidden"] { display: none }
+.capsule-date-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--canvas);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.capsule-date-open .clara-icon { width: 19px; height: 19px; color: var(--action) }
+.capsule-date-calendar {
+  position: relative;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 36px rgb(20 24 32 / 20%);
+}
+.capsule-date-calendar[hidden] { display: none }
+.capsule-date-calendar-header {
+  display: grid;
+  grid-template-columns: 40px minmax(70px, 1fr) minmax(82px, 1fr) 40px;
+  align-items: center;
+  gap: 4px;
+}
+.capsule-date-calendar-header label { display: block; margin: 0 }
+.capsule-date-prev-icon { display: inline-flex; transform: rotate(180deg) }
+.capsule-date-calendar-header select {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+}
+.capsule-date-weekdays,
+.capsule-date-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.capsule-date-weekdays { margin-top: 12px; color: var(--muted); text-align: center; font-size: .82rem }
+.capsule-date-weekdays span { padding-block: 5px }
+.capsule-date-days { margin-top: 4px }
+.capsule-date-day,
+.capsule-date-blank {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+.capsule-date-day { cursor: pointer }
+.capsule-date-day:hover,
+.capsule-date-day:focus-visible { outline: 2px solid var(--action); outline-offset: 1px }
+.capsule-date-day.is-selected { background: var(--action); color: var(--on-action, white); font-weight: 700 }
+.capsule-date-day.is-today:not(.is-selected) { box-shadow: inset 0 0 0 1px var(--action); color: var(--action) }
+
+:root[data-theme="light"] .capsule-date-open { background: var(--surface); border-color: var(--border) }

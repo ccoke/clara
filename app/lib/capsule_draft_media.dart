@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'api.dart';
 import 'offline_store.dart';
+import 'webdav_gallery.dart';
 
 enum DraftMediaStatus {
   queued,
@@ -25,6 +26,8 @@ class DraftMediaItem {
   final Future<Uint8List?>? thumbnail;
   String? mediaId;
   String? localPath;
+  String? previewPath;
+  WebDavGalleryAsset? previewAsset;
   DraftMediaStatus status = DraftMediaStatus.queued;
   double? progress;
   DAVImportProgress? importProgress;
@@ -115,14 +118,18 @@ class CapsuleDraftMedia extends ChangeNotifier {
     required bool isVideo,
     required Future<String?> Function() open,
     Future<Uint8List?>? thumbnail,
+    String? previewPath,
     bool temporary = false,
   }) {
-    final item = DraftMediaItem._(
-      _api.newUploadId(),
-      name,
-      isVideo: isVideo,
-      thumbnail: thumbnail,
-    ).._local = true;
+    final item =
+        DraftMediaItem._(
+            _api.newUploadId(),
+            name,
+            isVideo: isVideo,
+            thumbnail: thumbnail,
+          )
+          .._local = true
+          ..previewPath = previewPath;
     item._task = (item) async {
       var path = await _store.localMediaPath(item.key);
       if (path == null) {
@@ -194,8 +201,10 @@ class CapsuleDraftMedia extends ChangeNotifier {
     )
     import,
     bool isVideo = false,
+    WebDavGalleryAsset? previewAsset,
   }) {
-    final item = DraftMediaItem._(_api.newUploadId(), name, isVideo: isVideo);
+    final item = DraftMediaItem._(_api.newUploadId(), name, isVideo: isVideo)
+      ..previewAsset = previewAsset;
     item._task = (item) async {
       _status(item, DraftMediaStatus.importing);
       Timer? idle;

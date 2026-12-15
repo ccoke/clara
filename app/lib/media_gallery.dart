@@ -268,6 +268,7 @@ Future<void> showGalleryPreview<T extends GalleryAsset>(
   BuildContext context, {
   required List<T> assets,
   required int initial,
+  String Function(T asset)? titleBuilder,
   List<String> Function()? selected,
   ValueChanged<T>? onToggle,
   required Widget Function(BuildContext, T, bool) buildMedia,
@@ -280,6 +281,7 @@ Future<void> showGalleryPreview<T extends GalleryAsset>(
       builder: (_) => _GalleryViewer<T>(
         assets: snapshot,
         initial: initial,
+        titleBuilder: titleBuilder,
         selected: selected,
         onToggle: onToggle,
         buildMedia: buildMedia,
@@ -293,6 +295,7 @@ class _GalleryViewer<T extends GalleryAsset> extends StatefulWidget {
   const _GalleryViewer({
     required this.assets,
     required this.initial,
+    required this.titleBuilder,
     required this.selected,
     required this.onToggle,
     required this.buildMedia,
@@ -301,6 +304,7 @@ class _GalleryViewer<T extends GalleryAsset> extends StatefulWidget {
 
   final List<T> assets;
   final int initial;
+  final String Function(T asset)? titleBuilder;
   final List<String> Function()? selected;
   final ValueChanged<T>? onToggle;
   final Widget Function(BuildContext, T, bool) buildMedia;
@@ -324,6 +328,7 @@ class _GalleryViewerState<T extends GalleryAsset>
   @override
   Widget build(BuildContext context) {
     final active = widget.assets[_index];
+    final title = widget.titleBuilder?.call(active);
     final selection =
         widget.selected?.call().indexOf(active.selectionKey) ?? -1;
     return Scaffold(
@@ -331,7 +336,13 @@ class _GalleryViewerState<T extends GalleryAsset>
       appBar: AppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
-        title: Text('${_index + 1} / ${widget.assets.length}'),
+        title: Text(
+          title == null
+              ? '${_index + 1} / ${widget.assets.length}'
+              : '${_index + 1} / ${widget.assets.length} · $title',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
           if (widget.buildAction case final buildAction?)
             KeyedSubtree(
